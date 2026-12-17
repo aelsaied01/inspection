@@ -78,13 +78,13 @@ textarea{width:100%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-const CARS={"BMW":"116,316,318,320,520,X1,X3,X5","مرسيدس":"A180,A200,C180,C200,E200,E300,GLA,GLC","أودي":"A3,A4,A6,Q3,Q5,Q7","فولكس فاجن":"جولف,جيتا,باسات,تيجوان,طوارق","بورش":"ماكان,كايين,باناميرا,911","أوبل":"أسترا,كورسا,إنسيجنيا,موكا,جراند لاند","سيات":"إبيزا,ليون,توليدو,أتيكا,تاراكو","كوبرا":"فورمنتور,ليون,أتيكا"};
+const CARS={"BMW": "116,118,316,318,320,328,520,528,730,X1,X3,X4,X5,X6", "مرسيدس": "A180,A200,B150,C180,C200,E180,E200,E300,S450,CLA,GLA,GLB,GLC,GLE", "أودي": "A3,A4,A5,A6,A8,Q2,Q3,Q5,Q7,Q8", "فولكس فاجن": "بولو,جولف,جيتا,باسات,تيجوان,تي روك,طوارق,بيتل,كادي", "بورش": "ماكان,كايين,باناميرا,911,تايكان", "أوبل": "أسترا,كورسا,فيكترا,إنسيجنيا,موكا,كروس لاند,جراند لاند", "سيات": "إبيزا,ليون,توليدو,قرطبة,أتيكا,أرونا,تاراكو", "كوبرا": "فورمنتور,ليون,أتيكا"};
 const G={"الشاسيه والقوائم":"الشاسيه الأمامي يمين,الشاسيه الأمامي يسار,القائم الأمامي يمين,القائم الأمامي يسار,الشاسيه الخلفي يمين,الشاسيه الخلفي يسار,حوض الموتور,حوض الشنطة,الستارة الأمامية,الستارة الخلفية,سقف السيارة",
 "البودي":"رفرف أمامي يمين,رفرف أمامي يسار,رفرف خلفي يمين,رفرف خلفي يسار,إكصدام أمامي,إكصدام خلفي,باب أمامي يمين,باب أمامي يسار,باب خلفي يمين,باب خلفي يسار,كبوت السيارة,شنطة السيارة,باب شنطة السيارة",
 "الميكانيكا":"الموتور,كيس الموتور,الفتيس,العفشة,الفرامل,كمبروسر السيارة,الكاوتش",
 "الكهرباء والصالون":"تكييف السيارة,كمبروسر التكييف,كاسيت السيارة,عداد السيارة,بطارية السيارة,الوسائد الهوائية,فحص الكمبيوتر,التابلوه والفرش,عدة السيارة"};
 const BODY=["لم يُفحص","سليم","رش","معجون","خبطة","لحام / إصلاح","تغيير"],MECH=["لم يُفحص","سليم","يحتاج صيانة","به عطل","غير موجود"];
-const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",motor:"رقم الموتور",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",phone:"تليفون المركز"};
+const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",phone:"تليفون المركز"};
 const OPT={eng:"م/ محمد محسن,م/ حمزة الطنطاوي",body:"سيدان,هاتشباك,SUV,كروس أوفر,كوبيه,بيك أب,ميكروباص",fuel:"بنزين,سولار,غاز طبيعي,هايبرد,كهرباء",gear:"أوتوماتيك,مانيوال,CVT,DSG"};
 const $=s=>document.querySelector(s),esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fresh=()=>({d:{center:"H&M Germany Service",phone:"",date:new Date().toLocaleDateString("en-CA")},s:{},n:{},notes:""});
@@ -95,19 +95,26 @@ function form(){
 let h="<h2>بيانات السيارة والرخصة</h2><div class='grid'>";
 for(const k in F){
 const v=esc(st.d[k]);
+if(k=="make"||k=="model"){h+=pick(k);continue}
 if(OPT[k])h+=`<label>${F[k]}<select data-d="${k}"><option value="">اختر</option>${OPT[k].split(",").map(o=>`<option${o==st.d[k]?" selected":""}>${o}</option>`).join("")}</select></label>`;
-else h+=`<label>${F[k]}<input data-d="${k}" value="${v}" type="${k=="date"||k=="lic"?"date":"text"}"${k=="make"?' list="mk"':k=="model"?' list="md"':""}></label>`;
+else h+=`<label>${F[k]}<input data-d="${k}" value="${v}" type="${k=="date"||k=="lic"?"date":"text"}"></label>`;
 }
-h+=`</div><datalist id="mk">${Object.keys(CARS).map(m=>`<option value="${m}">`).join("")}</datalist><datalist id="md"></datalist>`;
+h+="</div>";
 for(const g in G){
 const opts=g==Object.keys(G)[0]||g=="البودي"?BODY:MECH;
 h+=`<h2>${g}</h2><button data-all="${g}">علّم الباقي في القسم "سليم"</button>`;
 for(const i of G[g].split(","))h+=`<div class="item"><span>${i}</span><select data-s="${i}" aria-label="حالة ${i}">${opts.map(o=>`<option${o==st.s[i]?" selected":""}>${o}</option>`).join("")}</select><input data-n="${i}" value="${esc(st.n[i])}" placeholder="ملاحظة" aria-label="ملاحظة ${i}"></div>`;
 }
 h+=`<h2>ملاحظات أخرى ورأي المهندس</h2><textarea id="notes" rows="4">${esc(st.notes)}</textarea>`;
-$("#form").innerHTML=h;models();
+$("#form").innerHTML=h;
 }
-function models(){const m=CARS[st.d.make];$("#md").innerHTML=m?m.split(",").map(x=>`<option value="${x}">`).join(""):""}
+function pick(k){
+const o=k=="make"?Object.keys(CARS):(CARS[st.d.make]||"").split(",").filter(Boolean),v=st.d[k]||"";
+const other=st.d["x_"+k]||(v&&!o.includes(v));
+const input=show=>`<input data-d="${k}" value="${esc(v)}" placeholder="اكتب ${F[k]}" aria-label="اكتب ${F[k]}"${show?"":" hidden"}>`;
+if(!o.length)return `<label>${F[k]}${input(true)}</label>`;
+return `<label>${F[k]}<select data-pick="${k}"><option value="">اختر</option>${o.map(x=>`<option${!other&&x==v?" selected":""}>${x}</option>`).join("")}<option value="__o"${other?" selected":""}>غير موجودة؟ اكتبها</option></select>${input(other)}</label>`;
+}
 
 function paper(blank){
 const d=blank?{center:st.d.center,phone:st.d.phone}:st.d;
@@ -152,7 +159,8 @@ if(v!="form")paper(v=="blank");
 function savedList(){$("#saved").innerHTML="<option value=''>الفحوصات المحفوظة</option>"+Object.keys(list).map(k=>`<option>${esc(k)}</option>`).join("")}
 document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
 $("#form").oninput=e=>{const t=e.target,a=t.dataset;
-if(a.d){st.d[a.d]=t.value;if(a.d=="make")models()}
+if(a.pick){const k=a.pick,o=t.value=="__o";st.d["x_"+k]=o;st.d[k]=o?"":t.value;if(k=="make"){st.d.model="";st.d.x_model=false}form();if(o)$(`input[data-d="${k}"]`).focus();return}
+if(a.d)st.d[a.d]=t.value;
 if(a.s)st.s[a.s]=t.value;if(a.n)st.n[a.n]=t.value;if(t.id=="notes")st.notes=t.value};
 $("#form").onclick=e=>{const g=e.target.dataset.all;if(!g)return;
 for(const i of G[g].split(","))if(!st.s[i]||st.s[i]=="لم يُفحص"){st.s[i]="سليم";$(`[data-s="${i}"]`).value="سليم"}};
