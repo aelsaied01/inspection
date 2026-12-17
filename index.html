@@ -87,7 +87,7 @@ const G={"الشاسيه والقوائم":"الشاسيه الأمامي يمي
 "الميكانيكا":"الموتور,كيس الموتور,الفتيس,العفشة,الفرامل,كمبروسر السيارة,الكاوتش",
 "الكهرباء والصالون":"تكييف السيارة,كمبروسر التكييف,كاسيت السيارة,عداد السيارة,بطارية السيارة,الوسائد الهوائية,فحص الكمبيوتر,التابلوه والفرش,عدة السيارة"};
 const BODY=["لم يُفحص","سليم","رش","معجون","خبطة","لحام / إصلاح","تغيير"],MECH=["لم يُفحص","سليم","يحتاج صيانة","به عطل","غير موجود"];
-const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",phone:"تليفون المركز"};
+const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",};
 const OPT={eng:"م/ محمد محسن,م/ حمزة الطنطاوي",body:"سيدان,هاتشباك,SUV,كروس أوفر,كوبيه,بيك أب,ميكروباص",fuel:"بنزين,سولار,غاز طبيعي,هايبرد,كهرباء",gear:"أوتوماتيك,مانيوال,CVT,DSG"};
 const $=s=>document.querySelector(s),esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fresh=()=>({d:{center:"H&M Germany Service",phone:"",date:new Date().toLocaleDateString("en-CA")},s:{},n:{},notes:""});
@@ -108,7 +108,7 @@ const opts=g==Object.keys(G)[0]||g=="البودي"?BODY:MECH;
 h+=`<h2>${g}</h2><button data-all="${g}">علّم الباقي في القسم "سليم"</button>`;
 for(const i of G[g].split(","))h+=`<div class="item"><span>${i}</span><select data-s="${i}" aria-label="حالة ${i}">${opts.map(o=>`<option${o==st.s[i]?" selected":""}>${o}</option>`).join("")}</select><input data-n="${i}" value="${esc(st.n[i])}" placeholder="ملاحظة" aria-label="ملاحظة ${i}"></div>`;
 }
-h+=`<h2>ملاحظات أخرى ورأي المهندس</h2><textarea id="notes" rows="4">${esc(st.notes)}</textarea>`;
+h+=`<h2>ملاحظات أخرى</h2><textarea id="notes" rows="4">${esc(st.notes)}</textarea>`;
 $("#form").innerHTML=h;
 }
 function pick(k){
@@ -121,7 +121,7 @@ return `<label>${F[k]}<select data-pick="${k}"><option value="">اختر</option
 
 function paper(blank){
 const d=blank?{center:st.d.center,phone:st.d.phone}:st.d;
-let h=`<div class="pg"><header><img alt="" src="${$("#brand").src}"><div><h1>${esc(d.center)}</h1><span dir="ltr">${esc(d.phone)}</span></div><h1>تقرير فحص سيارة</h1></header><div class="flag"></div><h3>بيانات السيارة والرخصة</h3><table>`;
+let h=`<div class="pg"><header><img alt="" src="${$("#brand").src}"><div><h1>${esc(d.center)}</h1><span dir="ltr">01072074002</span></div><h1>تقرير فحص سيارة</h1></header><div class="flag"></div><h3>بيانات السيارة والرخصة</h3><table>`;
 const keys=Object.keys(F).filter(k=>k!="center"&&k!="phone");
 for(let i=0;i<keys.length;i+=3)h+="<tr>"+keys.slice(i,i+3).map(k=>`<td style="width:33%;height:${blank?24:0}px">${F[k]}: <b>${esc(d[k])}</b></td>`).join("")+"</tr>";
 h+="</table>";
