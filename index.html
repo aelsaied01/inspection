@@ -27,7 +27,7 @@ label{display:flex;flex-direction:column;font-size:.85rem}
 .item{display:grid;grid-template-columns:1fr 140px 1.2fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);align-items:center}
 textarea{width:100%}
 #brand{display:block;width:110px;margin:0 auto 10px;border-radius:50%}
-#pdf{width:100%;margin-bottom:10px;background:var(--red);color:#fff}
+#bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#bar button{flex:1;min-width:140px}#pdf{background:var(--red);color:#fff}
 .pg{width:794px;min-height:1123px;background:#fff;padding:28px;margin-bottom:12px}
 .cols{display:flex;gap:10px;align-items:flex-start}.cols>div{flex:1}
 #paper header img{width:90px;height:90px}
@@ -42,7 +42,7 @@ textarea{width:100%}
 .ln{border-bottom:1px dotted #555;height:24px}
 .sign{display:flex;justify-content:space-between;margin-top:22px}
 @media(max-width:560px){.item{grid-template-columns:1fr 1fr}.item input{grid-column:1/-1}}
-@media print{@page{size:A4;margin:8mm}:root{padding:0}body{background:#fff}main{max-width:none;padding:0}nav,.acts,#form{display:none!important}#paper{zoom:1!important;display:block!important;padding:0;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{margin:0;padding:0;width:auto;min-height:0;break-after:page}#pdf,#brand{display:none!important}}
+@media print{@page{size:A4;margin:8mm}:root{padding:0}body{background:#fff}main{max-width:none;padding:0}nav,.acts,#form{display:none!important}#paper{zoom:1!important;display:block!important;padding:0;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{margin:0;padding:0;width:auto;min-height:0;break-after:page}#bar,#brand{display:none!important}}
 
 #paper header{display:flex;align-items:center;gap:16px;background:#14171a;color:#fff;border:0;border-radius:10px 10px 0 0;padding:12px 18px}
 #paper header img{width:112px;height:112px;flex:none}
@@ -75,18 +75,18 @@ textarea{width:100%}
 <span id="msg"></span>
 </div>
 <div id="form"></div>
-<button id="pdf" hidden>تنزيل PDF محمي</button>
+<div id="bar" hidden><button id="pdf">تنزيل PDF محمي</button><button id="share">مشاركة الـ PDF</button><button id="wa">فتح واتساب المشتري</button></div>
 <div id="paper" hidden></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-const CARS={"BMW": "116,118,316,318,320,328,520,528,730,X1,X3,X4,X5,X6", "مرسيدس": "A180,A200,B150,C180,C200,E180,E200,E300,S450,CLA,GLA,GLB,GLC,GLE", "أودي": "A3,A4,A5,A6,A8,Q2,Q3,Q5,Q7,Q8", "فولكس فاجن": "بولو,جولف,جيتا,باسات,تيجوان,تي روك,طوارق,بيتل,كادي", "بورش": "ماكان,كايين,باناميرا,911,تايكان", "أوبل": "أسترا,كورسا,فيكترا,إنسيجنيا,موكا,كروس لاند,جراند لاند", "سيات": "إبيزا,ليون,توليدو,قرطبة,أتيكا,أرونا,تاراكو", "كوبرا": "فورمنتور,ليون,أتيكا"};
+const CARS={"BMW": "114,116,118,120,125,130,214,218,220,316,318,320,323,325,328,330,335,420,428,430,520,523,525,528,530,535,540,640,650,730,735,740,750,X1,X2,X3,X4,X5,X6,X7,Z3,Z4,M2,M3,M4,M5,i3,i4,iX", "مرسيدس": "A150,A160,A180,A200,A250,A35,B150,B170,B180,B200,C180,C200,C230,C240,C250,C280,C300,C63,E200,E220,E230,E240,E250,E280,E300,E350,E400,E63,S280,S320,S350,S400,S450,S500,S600,CLA,CLC,CLK,CLS,GLA,GLB,GLC,GLE,GLK,GLS,ML,SLK,G-Class,190,فيتو,سبرنتر", "أودي": "A1,A3,A4,A5,A6,A7,A8,Q2,Q3,Q5,Q7,Q8,TT,R8,S3,S4,RS3,e-tron", "فولكس فاجن": "بولو,جولف,جيتا,باسات,تيجوان,تي روك,تي كروس,طوارق,بيتل,كادي,سيروكو,سي سي,أرتيون,تواران,شاران,بورا,لوبو,كاراڤيل,ترانسبورتر", "سكودا": "أوكتافيا,فابيا,رابيد,سوبيرب,ياتي,كاميك,كاروك,كودياك,سكالا,إنياك,فيليشيا,ريمستر", "بورش": "ماكان,كايين,باناميرا,911,كايمن,بوكستر,تايكان", "أوبل": "أسترا,كورسا,فيكترا,أوميجا,كاديت,إنسيجنيا,زافيرا,ميريفا,موكا,كروس لاند,جراند لاند,كومبو,فيفارو", "سيات": "إبيزا,ليون,توليدو,قرطبة,ألتيا,إكسيو,أتيكا,أرونا,تاراكو,ألهامبرا,إنكا", "كوبرا": "فورمنتور,ليون,أتيكا,بورن"};
 const G={"الشاسيه والقوائم":"الشاسيه الأمامي يمين,الشاسيه الأمامي يسار,القائم الأمامي يمين,القائم الأمامي يسار,الشاسيه الخلفي يمين,الشاسيه الخلفي يسار,حوض الموتور,حوض الشنطة,الستارة الأمامية,الستارة الخلفية,سقف السيارة",
 "البودي":"رفرف أمامي يمين,رفرف أمامي يسار,رفرف خلفي يمين,رفرف خلفي يسار,إكصدام أمامي,إكصدام خلفي,باب أمامي يمين,باب أمامي يسار,باب خلفي يمين,باب خلفي يسار,كبوت السيارة,شنطة السيارة,باب شنطة السيارة",
 "الميكانيكا":"الموتور,كيس الموتور,الفتيس,العفشة,الفرامل,كمبروسر السيارة,الكاوتش",
 "الكهرباء والصالون":"تكييف السيارة,كمبروسر التكييف,كاسيت السيارة,عداد السيارة,بطارية السيارة,الوسائد الهوائية,فحص الكمبيوتر,التابلوه والفرش,عدة السيارة"};
-const BODY=["لم يُفحص","سليم","رش","معجون","خبطة","لحام / إصلاح","تغيير"],MECH=["لم يُفحص","سليم","يحتاج صيانة","به عطل","غير موجود"];
+const BODY=["لم يُفحص","سليم","رش","رش جزئي","معجون خفيف","معجون كتير","خبطة","خدوش","صدأ / تآكل","لحام / إصلاح","تغيير","تالف","غير موجود"],MECH=["لم يُفحص","سليم","مقبول","ضعيف","يحتاج صيانة","به عطل","به تسريب","به رعشة","به صوت","تم تغييره","تالف","غير موجود"];
 const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",};
 const OPT={eng:"م/ محمد محسن,م/ حمزة الطنطاوي",body:"سيدان,هاتشباك,SUV,كروس أوفر,كوبيه,بيك أب,ميكروباص",fuel:"بنزين,سولار,غاز طبيعي,هايبرد,كهرباء",gear:"أوتوماتيك,مانيوال,CVT,DSG"};
 const $=s=>document.querySelector(s),esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -102,7 +102,7 @@ if(k=="make"||k=="model"){h+=pick(k);continue}
 if(OPT[k])h+=`<label>${F[k]}<select data-d="${k}"><option value="">اختر</option>${OPT[k].split(",").map(o=>`<option${o==st.d[k]?" selected":""}>${o}</option>`).join("")}</select></label>`;
 else h+=`<label>${F[k]}<input data-d="${k}" value="${v}" type="${k=="date"||k=="lic"?"date":"text"}"></label>`;
 }
-h+="</div>";
+h+=`</div><div class="grid" style="margin-top:8px"><label>رقم واتساب المشتري <small>(للإرسال فقط، مش بيظهر في التقرير)</small><div style="display:flex;gap:6px"><select data-d="cc" dir="rtl" aria-label="كود الدولة" style="flex:0 0 42%"><option value="20"${(st.d.cc||"20")=="20"?" selected":""}>مصر +20</option><option value="966"${(st.d.cc||"20")=="966"?" selected":""}>السعودية +966</option><option value="971"${(st.d.cc||"20")=="971"?" selected":""}>الإمارات +971</option><option value="965"${(st.d.cc||"20")=="965"?" selected":""}>الكويت +965</option><option value="974"${(st.d.cc||"20")=="974"?" selected":""}>قطر +974</option><option value="973"${(st.d.cc||"20")=="973"?" selected":""}>البحرين +973</option><option value="968"${(st.d.cc||"20")=="968"?" selected":""}>عمان +968</option><option value="962"${(st.d.cc||"20")=="962"?" selected":""}>الأردن +962</option><option value="218"${(st.d.cc||"20")=="218"?" selected":""}>ليبيا +218</option><option value="249"${(st.d.cc||"20")=="249"?" selected":""}>السودان +249</option><option value="964"${(st.d.cc||"20")=="964"?" selected":""}>العراق +964</option><option value="961"${(st.d.cc||"20")=="961"?" selected":""}>لبنان +961</option><option value="212"${(st.d.cc||"20")=="212"?" selected":""}>المغرب +212</option><option value="213"${(st.d.cc||"20")=="213"?" selected":""}>الجزائر +213</option><option value="216"${(st.d.cc||"20")=="216"?" selected":""}>تونس +216</option><option value="90"${(st.d.cc||"20")=="90"?" selected":""}>تركيا +90</option><option value="44"${(st.d.cc||"20")=="44"?" selected":""}>بريطانيا +44</option><option value="1"${(st.d.cc||"20")=="1"?" selected":""}>أمريكا / كندا +1</option><option value="49"${(st.d.cc||"20")=="49"?" selected":""}>ألمانيا +49</option></select><input data-d="bphone" type="tel" inputmode="tel" dir="ltr" placeholder="1012345678" value="${esc(st.d.bphone)}" style="flex:1"></div></label></div>`;
 for(const g in G){
 const opts=g==Object.keys(G)[0]||g=="البودي"?BODY:MECH;
 h+=`<h2>${g}</h2><button data-all="${g}">علّم الباقي في القسم "سليم"</button>`;
@@ -140,8 +140,8 @@ $("#paper").innerHTML=h;fit();
 function fit(){$("#paper").style.zoom=Math.min(1,($("main").clientWidth-24)/794)}
 addEventListener("resize",fit);
 let dl=null;window.claude?.use("downloads").then(x=>dl=x);
-$("#pdf").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="بيجهز الملف...";
-const box=document.createElement("div");box.id="cap";box.style.cssText="position:absolute;left:0;top:0;z-index:-1;width:794px;color:#111;font-size:12.5px;line-height:1.5";
+async function makePdf(){
+const box=document.createElement("div");box.style.cssText="position:absolute;left:0;top:0;z-index:-1;width:794px;color:#111;font-size:12.5px;line-height:1.5";
 try{await document.fonts.ready;
 const pw=Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
 const doc=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true,encryption:{userPassword:"",ownerPassword:pw,userPermissions:["print"]}});
@@ -149,14 +149,26 @@ box.innerHTML=$("#paper").innerHTML;$("#paper").id="view";box.id="paper";documen
 const pages=[...box.children];
 for(let i=0;i<pages.length;i++){const c=await html2canvas(pages[i],{scale:2,backgroundColor:"#fff",windowWidth:900});
 const r=Math.min(210/c.width,297/c.height);if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.85),"JPEG",(210-c.width*r)/2,0,c.width*r,c.height*r)}
-const name=(view=="blank"?[st.d.center,"ورقة فحص"]:[st.d.center,[st.d.make,st.d.model].filter(Boolean).join(" "),st.d.plate]).filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g," ")+".pdf";
-if(dl)await dl.save({filename:name,data:doc.output("blob")});else doc.save(name);
-b.textContent="تنزيل PDF محمي"}catch(x){b.textContent="الملف مانزلش، دوس تاني"}
-box.remove();const v=$("#view");if(v)v.id="paper";b.disabled=false};
+const name=[st.d.center,[st.d.make,st.d.model].filter(Boolean).join(" "),st.d.plate].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g," ")+".pdf";
+return {doc,name}}finally{box.remove();const v=$("#view");if(v)v.id="paper"}}
+async function busy(b,f){const o=b.textContent;b.disabled=true;b.textContent="بيجهز الملف...";
+try{await f();b.textContent=o}catch(x){b.textContent=x&&x.name=="AbortError"?o:"الملف مانزلش، دوس تاني"}b.disabled=false}
+const save=async(doc,name)=>{if(dl)await dl.save({filename:name,data:doc.output("blob")});else doc.save(name)};
+const carName=()=>[st.d.make,st.d.model].filter(Boolean).join(" ");
+const waText=()=>`أهلاً ${st.d.buyer||""}،\nده تقرير فحص سيارة ${carName()}${st.d.plate?" رقم "+st.d.plate:""} من ${st.d.center}.\nللتواصل: 01072074002`;
+function waNum(){let n=(st.d.bphone||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");const cc=st.d.cc||"20";
+if(cc=="20"&&/^20\d{10}$/.test(n))return n;n=n.replace(/^0+/,"");return n.length>=7?cc+n:""}
+$("#pdf").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await save(doc,name)});
+$("#share").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();
+const f=new File([doc.output("blob")],name,{type:"application/pdf"});
+if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name,text:waText()});
+else{await save(doc,name);$("#msg").textContent="الموبايل ده مابيدعمش المشاركة، الملف اتنزّل"}});
+$("#wa").onclick=()=>{const n=waNum();if(!n){$("#msg").textContent="اكتب رقم واتساب المشتري في شاشة الفحص";show("form");return}
+location.href=`https://wa.me/${n}?text=${encodeURIComponent(waText())}`};
 function show(v){
 view=v;
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
-$("#form").hidden=v!="form";$("#paper").hidden=$("#pdf").hidden=v=="form";
+$("#form").hidden=v!="form";$("#paper").hidden=$("#bar").hidden=v=="form";$("#wa").hidden=$("#share").hidden=v!="report";
 if(v!="form")paper(v=="blank");
 }
 function savedList(){$("#saved").innerHTML="<option value=''>الفحوصات المحفوظة</option>"+Object.keys(list).map(k=>`<option>${esc(k)}</option>`).join("")}
