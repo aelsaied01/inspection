@@ -92,7 +92,7 @@ details.ms[open] summary{border-color:var(--red)}
 <span id="msg"></span>
 </div>
 <div id="form"></div>
-<div id="bar" hidden><button id="pdf">تنزيل PDF محمي</button><button id="share">مشاركة الـ PDF</button><button id="wa">فتح واتساب المشتري</button><div id="rmsg" style="flex-basis:100%"></div></div>
+<div id="bar" hidden><button id="pdf">تنزيل PDF محمي</button><button id="share">مشاركة الـ PDF</button><button id="wa">فتح واتساب المشتري</button><textarea id="wtxt" rows="4" aria-label="نص الرسالة" style="flex-basis:100%;width:100%"></textarea><div id="rmsg" style="flex-basis:100%"></div></div>
 <div id="paper" hidden></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -214,16 +214,26 @@ const waText=()=>`أهلاً ${st.d.buyer||""}،\nده تقرير فحص سيا�
 function waNum(){let n=(st.d.bphone||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");const cc=st.d.ccode||"20";
 if(cc=="20"&&/^20\d{10}$/.test(n))return n;n=n.replace(/^0+/,"");return n.length>=7?cc+n:""}
 $("#pdf").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await upload(doc,name);await save(doc,name)});
-$("#share").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await upload(doc,name);
+let prep=null,wEdit=false;
+const msgText=()=>($("#wtxt").value||"").trim()||waText();
+const setShare=()=>{$("#share").textContent=prep?"مشاركة الآن (الملف جاهز)":"جهّز الملف للمشاركة"};
+$("#wtxt").oninput=()=>{wEdit=true};
+$("#share").onclick=async e=>{const b=e.target;
+if(prep){const txt=msgText();try{navigator.clipboard.writeText(txt)}catch(x){}
+try{await navigator.share({files:[prep.f],title:prep.name,text:txt});$("#rmsg").textContent="تمت المشاركة. لو النص ماظهرش في واتساب، الصقه (اتنسخ تلقائيًا)"}
+catch(x){if(x&&x.name!="AbortError"){await save(prep.doc,prep.name);$("#rmsg").textContent="المشاركة ماشتغلتش، الملف اتنزّل ونص الرسالة اتنسخ"}}
+return}
+await busy(b,async()=>{const {doc,name}=await makePdf();await upload(doc,name);
 const f=new File([doc.output("blob")],name,{type:"application/pdf"});
-if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name,text:waText()});
-else{await save(doc,name);$("#msg").textContent="الموبايل ده مابيدعمش المشاركة، الملف اتنزّل"}});
+if(navigator.canShare&&navigator.canShare({files:[f]})){prep={f,name,doc};$("#rmsg").textContent=($("#rmsg").textContent+" — الملف والرسالة جاهزين، دوس مشاركة").replace(/^ — /,"")}
+else{await save(doc,name);try{navigator.clipboard.writeText(msgText())}catch(x){}$("#rmsg").textContent="المشاركة مش متاحة هنا: الملف اتنزّل ونص الرسالة اتنسخ، ابعتهم من واتساب"}});
+setShare()};
 $("#wa").onclick=()=>{const n=waNum();if(!n){$("#msg").textContent="اكتب رقم واتساب المشتري في شاشة الفحص";show("form");return}
-location.href=`https://wa.me/${n}?text=${encodeURIComponent(waText())}`};
+location.href=`https://wa.me/${n}?text=${encodeURIComponent(msgText())}`};
 function show(v){
 view=v;
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
-$("#form").hidden=v!="form";$("#paper").hidden=$("#bar").hidden=v=="form";$("#wa").hidden=$("#share").hidden=v!="report";
+$("#form").hidden=v!="form";$("#paper").hidden=$("#bar").hidden=v=="form";$("#wa").hidden=$("#share").hidden=$("#wtxt").hidden=v!="report";if(v=="report"){if(!wEdit)$("#wtxt").value=waText()}prep=null;setShare();
 if(v!="form")paper(v=="blank");
 }
 function savedList(){$("#saved").innerHTML="<option value=''>الفحوصات المحفوظة</option>"+Object.keys(list).map(k=>`<option>${esc(k)}</option>`).join("")}
