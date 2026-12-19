@@ -58,6 +58,23 @@ textarea{width:100%}
 #paper tr:nth-child(even) td{background:#f7f8f9}
 #brand{width:130px}
 @media(max-width:560px){#paper header img{width:112px;height:112px}}
+.item{grid-template-columns:1fr 190px 1.2fr}
+details.ms{position:relative}
+details.ms summary{border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--card);cursor:pointer;list-style:none;font-size:.85rem;min-height:36px}
+details.ms summary::-webkit-details-marker{display:none}
+details.ms[open] summary{border-color:var(--red)}
+.opts{position:absolute;z-index:5;inset-inline-start:0;top:100%;width:max-content;min-width:100%;max-width:85vw;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px;max-height:280px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.opts label{flex-direction:row;align-items:center;gap:8px;padding:6px 4px;font-size:.9rem}
+.opts input{padding:0;width:18px;height:18px;min-width:18px}
+#paper .rid{font-size:11px;margin:4px 0}
+#paper .stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+#paper .bl{font-weight:600;color:#b3262e;font-size:11.5px}
+@media(max-width:560px){.item{grid-template-columns:1fr 1fr}}
+#paper .sumrow{display:flex;gap:14px;align-items:flex-start}#paper .suml{flex:1}
+#paper .map{text-align:center;font-size:10.5px;flex:none}#paper .lg{text-align:right;line-height:1.5}#paper .lg i{display:inline-block;width:11px;height:11px;margin-inline-end:5px;vertical-align:middle;border:1px solid #333}
+#paper .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#paper .pi{height:165px;background-size:cover;background-position:center;border:1px solid #999}#paper .pc{font-size:11px;min-height:16px}
+#paper .sign{align-items:center}#paper .qr{display:flex;flex-direction:column;align-items:center;font-size:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}.pth img{width:100%;height:90px;object-fit:cover;border-radius:6px}.pth input,.pth button{width:100%}
 </style>
 </head>
 <body>
@@ -75,23 +92,30 @@ textarea{width:100%}
 <span id="msg"></span>
 </div>
 <div id="form"></div>
-<div id="bar" hidden><button id="pdf">تنزيل PDF محمي</button><button id="share">مشاركة الـ PDF</button><button id="wa">فتح واتساب المشتري</button></div>
+<div id="bar" hidden><button id="pdf">تنزيل PDF محمي</button><button id="share">مشاركة الـ PDF</button><button id="wa">فتح واتساب المشتري</button><div id="rmsg" style="flex-basis:100%"></div></div>
 <div id="paper" hidden></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+const CENTER={url:"https://script.google.com/macros/s/AKfycbzMJAJdW-MCHT7xmsXyHSvUyawNdMfWkf0sDiVmfx2j7ABaiGXQ6ldTJRGFSNsWgUMh/exec",key:"h&m123"};
 const CARS={"BMW": "114,116,118,120,125,130,214,218,220,316,318,320,323,325,328,330,335,420,428,430,520,523,525,528,530,535,540,640,650,730,735,740,750,X1,X2,X3,X4,X5,X6,X7,Z3,Z4,M2,M3,M4,M5,i3,i4,iX", "مرسيدس": "A150,A160,A180,A200,A250,A35,B150,B170,B180,B200,C180,C200,C230,C240,C250,C280,C300,C63,E200,E220,E230,E240,E250,E280,E300,E350,E400,E63,S280,S320,S350,S400,S450,S500,S600,CLA,CLC,CLK,CLS,GLA,GLB,GLC,GLE,GLK,GLS,ML,SLK,G-Class,190,فيتو,سبرنتر", "أودي": "A1,A3,A4,A5,A6,A7,A8,Q2,Q3,Q5,Q7,Q8,TT,R8,S3,S4,RS3,e-tron", "فولكس فاجن": "بولو,جولف,جيتا,باسات,تيجوان,تي روك,تي كروس,طوارق,بيتل,كادي,سيروكو,سي سي,أرتيون,تواران,شاران,بورا,لوبو,كاراڤيل,ترانسبورتر", "سكودا": "أوكتافيا,فابيا,رابيد,سوبيرب,ياتي,كاميك,كاروك,كودياك,سكالا,إنياك,فيليشيا,ريمستر", "بورش": "ماكان,كايين,باناميرا,911,كايمن,بوكستر,تايكان", "أوبل": "أسترا,كورسا,فيكترا,أوميجا,كاديت,إنسيجنيا,زافيرا,ميريفا,موكا,كروس لاند,جراند لاند,كومبو,فيفارو", "سيات": "إبيزا,ليون,توليدو,قرطبة,ألتيا,إكسيو,أتيكا,أرونا,تاراكو,ألهامبرا,إنكا", "كوبرا": "فورمنتور,ليون,أتيكا,بورن"};
-const G={"الشاسيه والقوائم": "الشاسيه الأمامي يمين,الشاسيه الأمامي يسار,القائم الأمامي يمين,القائم الأمامي يسار,الشاسيه الخلفي يمين,الشاسيه الخلفي يسار,حوض الموتور,حوض الشنطة,الستارة الأمامية,الستارة الخلفية,سقف السيارة", "البودي": "رفرف أمامي يمين,رفرف أمامي يسار,رفرف خلفي يمين,رفرف خلفي يسار,إكصدام أمامي,إكصدام خلفي,باب أمامي يمين,باب أمامي يسار,باب خلفي يمين,باب خلفي يسار,كبوت السيارة,شنطة السيارة,باب شنطة السيارة,الزجاج الأمامي,الزجاج الخلفي والجانبي", "الميكانيكا": "الموتور,كيس الموتور,تسريب زيت الموتور,التبريد (الرادياتير والمروحة),الفتيس,العفشة,الدركسيون,الفرامل,العادم والكاتاليست,كمبروسر السيارة,الكاوتش,الاستبن", "الكهرباء والصالون": "تكييف السيارة,كمبروسر التكييف,كاسيت السيارة,الشاشة والصوتيات,عداد السيارة,مطابقة العداد لحالة العربية,بطارية السيارة,الوسائد الهوائية,فحص الكمبيوتر,الإضاءة (أمامية وخلفية),الرفع الكهربائي والأقفال,مساحات الزجاج,فتحة السقف,الكاميرا والحساسات,التابلوه والفرش,الكراسي والتنجيد,عدة السيارة", "الأوراق واختبار الطريق": "رقم الشاسيه مطابق للرخصة,المفاتيح والريموت,أداء الموتور والفتيس أثناء القيادة,الفرامل أثناء القيادة,ثبات السيارة والتوجيه"};
-const OPTS={"body": ["لم يُفحص", "سليم", "رش", "رش جزئي", "معجون خفيف", "معجون كتير", "خبطة", "خدوش", "صدأ / تآكل", "لحام / إصلاح", "تغيير", "تالف", "غير موجود"], "frame": ["لم يُفحص", "سليم", "رش", "معجون", "خبطة", "صدأ / تآكل", "لحام / إصلاح", "تغيير", "به ثني / انحراف", "غير موجود"], "glass": ["لم يُفحص", "سليم", "شرخ بسيط", "كسر", "خدوش كثيرة", "تم تغييره", "غير أصلي"], "mech": ["لم يُفحص", "سليم", "مقبول", "يحتاج صيانة", "به عطل", "به تسريب", "تم تغييره", "غير موجود"], "eng": ["لم يُفحص", "سليم", "مقبول", "صوت غير طبيعي", "رعشة", "دخان", "استهلاك زيت", "سخونة", "به عطل", "تم عمل أوفرهول"], "leak": ["لم يُفحص", "لا يوجد تسريب", "تعرّق بسيط", "تسريب بسيط", "تسريب كبير"], "cool": ["لم يُفحص", "سليم", "تسريب مياه", "سخونة", "المروحة لا تعمل", "يحتاج صيانة"], "gear": ["لم يُفحص", "سليم", "تأخير في التعشيق", "خبط عند التعشيق", "انزلاق", "صوت", "تسريب زيت", "يحتاج صيانة", "به عطل", "تم تغييره"], "sus": ["لم يُفحص", "سليم", "مقبول", "صوت / خبط", "مساعدات بها تسريب", "يحتاج تغيير جزء", "يحتاج عفشة كاملة"], "brake": ["لم يُفحص", "سليم", "مقبول", "تيل يحتاج تغيير", "دسكات تحتاج تغيير", "ضعيف", "به تسريب", "به عطل"], "steer": ["لم يُفحص", "سليم", "ثقيل", "رخاوة / خلوص", "صوت", "تسريب زيت", "سحب لجهة", "اهتزاز", "به عطل"], "exh": ["لم يُفحص", "سليم", "صوت / تسريب", "دخان", "تم رفع الكاتاليست", "به عطل"], "tire": ["لم يُفحص", "جيد", "مقبول", "ضعيف", "يحتاج تغيير", "مقاسات مختلفة", "تآكل غير منتظم", "غير موجود"], "func": ["لم يُفحص", "يعمل", "يعمل جزئيًا", "لا يعمل", "غير موجود"], "ac": ["لم يُفحص", "بارد", "ضعيف التبريد", "لا يبرّد", "يحتاج شحن غاز", "يحتاج صيانة", "غير موجود"], "batt": ["لم يُفحص", "جيدة", "ضعيفة", "تحتاج تغيير", "منتهية"], "air": ["لم يُفحص", "سليمة", "بها عطل / لمبة", "تم تغييرها", "مفكوكة / ناقصة", "غير موجودة"], "scan": ["لم يُفحص", "لا أعطال", "أعطال مخزنة (اكتبها في الملاحظة)", "لا يتصل بالجهاز"], "int": ["لم يُفحص", "سليم", "بقع", "مقطوع / مهترئ", "رائحة", "مكسور", "تم تلبيسه / تغييره", "محروق"], "kit": ["لم يُفحص", "كاملة", "ناقصة", "غير موجودة"], "odo": ["لم يُفحص", "مطابق للحالة", "غير مطابق", "مشكوك فيه"], "match": ["لم يُفحص", "مطابق", "غير مطابق", "مطموس / معدّل"], "keys": ["لم يُفحص", "نسختين", "نسخة واحدة", "بدون ريموت"], "drive": ["لم يُفحص", "ممتاز", "جيد", "ضعيف", "به عطل"], "road": ["لم يُفحص", "ثابتة ومستقيمة", "سحب لجهة", "اهتزاز", "صوت", "به عطل"]};
-const SPEC={"الزجاج الأمامي": "glass", "الزجاج الخلفي والجانبي": "glass", "الموتور": "eng", "تسريب زيت الموتور": "leak", "التبريد (الرادياتير والمروحة)": "cool", "الفتيس": "gear", "العفشة": "sus", "الدركسيون": "steer", "الفرامل": "brake", "العادم والكاتاليست": "exh", "كمبروسر السيارة": "func", "الكاوتش": "tire", "الاستبن": "tire", "تكييف السيارة": "ac", "كمبروسر التكييف": "func", "كاسيت السيارة": "func", "الشاشة والصوتيات": "func", "عداد السيارة": "func", "مطابقة العداد لحالة العربية": "odo", "بطارية السيارة": "batt", "الوسائد الهوائية": "air", "فحص الكمبيوتر": "scan", "الإضاءة (أمامية وخلفية)": "func", "الرفع الكهربائي والأقفال": "func", "مساحات الزجاج": "func", "فتحة السقف": "func", "الكاميرا والحساسات": "func", "التابلوه والفرش": "int", "الكراسي والتنجيد": "int", "عدة السيارة": "kit", "رقم الشاسيه مطابق للرخصة": "match", "المفاتيح والريموت": "keys", "أداء الموتور والفتيس أثناء القيادة": "drive", "الفرامل أثناء القيادة": "brake", "ثبات السيارة والتوجيه": "road"};
+const G={"الشاسيه والقوائم": "الشاسيه الأمامي يمين,الشاسيه الأمامي يسار,القائم الأمامي يمين,القائم الأمامي يسار,الشاسيه الخلفي يمين,الشاسيه الخلفي يسار,حوض الموتور,حوض الشنطة,الستارة الأمامية,الستارة الخلفية,سقف السيارة", "البودي": "رفرف أمامي يمين,رفرف أمامي يسار,رفرف خلفي يمين,رفرف خلفي يسار,إكصدام أمامي,إكصدام خلفي,باب أمامي يمين,باب أمامي يسار,باب خلفي يمين,باب خلفي يسار,كبوت السيارة,شنطة السيارة,باب شنطة السيارة,الزجاج الأمامي,الزجاج الخلفي والجانبي", "الميكانيكا": "الموتور,كبس الموتور,تسريب زيت الموتور,التبريد (الرادياتير والمروحة),الفتيس,العفشة,الدركسيون,الفرامل,العادم والكاتاليست,كمبروسر السيارة,الكاوتش,الاستبن", "الكهرباء والصالون": "تكييف السيارة,كمبروسر التكييف,كاسيت السيارة,الشاشة والصوتيات,عداد السيارة,مطابقة العداد لحالة العربية,بطارية السيارة,الوسائد الهوائية,فحص الكمبيوتر,الإضاءة (أمامية وخلفية),الرفع الكهربائي والأقفال,مساحات الزجاج,فتحة السقف,الكاميرا والحساسات,التابلوه والفرش,الكراسي والتنجيد,عدة السيارة", "الأوراق واختبار الطريق": "رقم الشاسيه مطابق للرخصة,المفاتيح والريموت,أداء الموتور والفتيس أثناء القيادة,الفرامل أثناء القيادة,ثبات السيارة والتوجيه"};
+const OPTS={"body": ["لم يُفحص", "سليم", "رش", "رش جزئي", "معجون خفيف", "معجون كتير", "خبطة", "استعدال", "رد على البارد", "خدوش", "صدأ / تآكل", "لحام / إصلاح", "ترقيع", "تغيير", "تالف", "غير موجود"], "bodyF": ["لم يُفحص", "سليم", "رش", "رش جزئي", "معجون خفيف", "معجون كتير", "خبطة", "استعدال", "رد على البارد", "خدوش", "صدأ / تآكل", "لحام / إصلاح", "ترقيع", "تغيير", "فلتو مضروب", "تالف", "غير موجود"], "frame": ["لم يُفحص", "سليم", "رش", "معجون", "خبطة", "استعدال", "رد على البارد", "صدأ / تآكل", "لحام / إصلاح", "ترقيع", "تغيير", "به ثني / انحراف", "غير موجود"], "glass": ["لم يُفحص", "سليم", "شرخ بسيط", "كسر", "خدوش كثيرة", "تم تغييره", "غير أصلي"], "mech": ["لم يُفحص", "سليم", "مقبول", "يحتاج صيانة", "به عطل", "به تسريب", "تم تغييره", "غير موجود"], "eng": ["لم يُفحص", "سليم", "مقبول", "صوت غير طبيعي", "رعشة", "دخان أبيض", "دخان أزرق", "دخان أسود", "استهلاك زيت", "ضعف ضغط", "تقطيع", "سخونة", "به عطل", "تم عمل عمرة جزئية", "تم عمل عمرة كاملة", "تم تغيير الموتور"], "mount": ["لم يُفحص", "سليم", "سلندر 1 ضعيف", "سلندر 2 ضعيف", "سلندر 3 ضعيف", "سلندر 4 ضعيف", "سلندر 5 ضعيف", "سلندر 6 ضعيف", "سلندر 7 ضعيف", "سلندر 8 ضعيف", "فرق كبير بين السلندرات", "ضعيف في كل السلندرات", "تسريب ضغط (جوان / رنجات / بلوف)", "لم يتم القياس"], "leak": ["لم يُفحص", "لا يوجد تسريب", "تعرّق بسيط", "تسريب بسيط", "تسريب كبير", "من الجوان العلوي", "من الكرتير", "من الكراسي"], "cool": ["لم يُفحص", "سليم", "تسريب مياه", "رادياتير يحتاج تغيير", "طلمبة مياه", "ترموستات", "المروحة لا تعمل", "سخونة", "شك في جوان الوش", "يحتاج صيانة"], "gear": ["لم يُفحص", "سليم", "تأخير في التعشيق", "خبط عند التعشيق", "انزلاق", "صوت", "تسريب زيت", "يحتاج تغيير زيت", "ضبط كمبيوتر الفتيس", "يحتاج صيانة", "به عطل", "تم عمل عمرة", "تم تغييره"], "sus": ["لم يُفحص", "سليم", "مقبول", "صوت / خبط", "مساعدات بها تسريب", "مساعدات تحتاج تغيير", "كراسي مساعدات", "مقصات تحتاج تغيير", "جلب / بوشات تحتاج تغيير", "رمانات بلي", "يحتاج تغيير جزء", "يحتاج عفشة كاملة"], "brake": ["لم يُفحص", "سليم", "مقبول", "تيل يحتاج تغيير", "دسكات تحتاج تغيير", "طنابير تحتاج تغيير", "طلمبة فرامل", "فرامل اليد ضعيفة", "ضعيف", "به تسريب", "به عطل"], "steer": ["لم يُفحص", "سليم", "ثقيل", "رخاوة / خلوص", "صوت", "تسريب زيت", "سحب لجهة", "اهتزاز", "طلمبة الدركسيون", "رمانات / روابط الدركسيون", "به عطل"], "exh": ["لم يُفحص", "سليم", "صوت / تسريب", "دخان", "شكمان يحتاج تغيير", "كاتاليست تالف", "تم رفع الكاتاليست", "به عطل"], "tire": ["لم يُفحص", "جيد", "75%", "50%", "25%", "مقبول", "ضعيف", "يحتاج تغيير", "مقاسات مختلفة", "تآكل غير منتظم", "غير موجود"], "func": ["لم يُفحص", "يعمل", "يعمل جزئيًا", "لا يعمل", "يحتاج فحص", "غير موجود"], "ac": ["لم يُفحص", "بارد", "ضعيف التبريد", "لا يبرّد", "يحتاج شحن غاز", "كمبروسر ضعيف", "مراوح التكييف", "يحتاج صيانة", "غير موجود"], "batt": ["لم يُفحص", "جيدة", "ضعيفة", "تحتاج تغيير", "منتهية"], "air": ["لم يُفحص", "سليمة", "بها عطل / لمبة", "تم تغييرها", "مفكوكة / ناقصة", "غير موجودة"], "scan": ["لم يُفحص", "لا أعطال", "أعطال مخزنة (اكتبها في الملاحظة)", "لا يتصل بالجهاز"], "int": ["لم يُفحص", "سليم", "بقع", "مقطوع / مهترئ", "تنجيد مفكوك", "فرش تالف", "رائحة", "مكسور", "محروق", "تم تلبيسه / تغييره"], "kit": ["لم يُفحص", "كاملة", "ناقصة", "غير موجودة"], "odo": ["لم يُفحص", "مطابق للحالة", "غير مطابق", "مشكوك فيه"], "match": ["لم يُفحص", "مطابق", "غير مطابق", "مطموس / معدّل"], "keys": ["لم يُفحص", "نسختين", "نسخة واحدة", "بدون ريموت"], "drive": ["لم يُفحص", "ممتاز", "جيد", "ضعيف", "به عطل"], "road": ["لم يُفحص", "ثابتة ومستقيمة", "سحب لجهة", "اهتزاز", "صوت", "به عطل"], "frameF": ["لم يُفحص", "سليم", "رش", "معجون", "خبطة", "استعدال", "رد على البارد", "صدأ / تآكل", "لحام / إصلاح", "ترقيع", "تغيير", "به ثني / انحراف", "فلتو مضروب", "غير موجود"]};
+const SPEC={"الزجاج الأمامي": "glass", "الزجاج الخلفي والجانبي": "glass", "الموتور": "eng", "كبس الموتور": "mount", "تسريب زيت الموتور": "leak", "التبريد (الرادياتير والمروحة)": "cool", "الفتيس": "gear", "العفشة": "sus", "الدركسيون": "steer", "الفرامل": "brake", "العادم والكاتاليست": "exh", "كمبروسر السيارة": "func", "الكاوتش": "tire", "الاستبن": "tire", "تكييف السيارة": "ac", "كمبروسر التكييف": "func", "كاسيت السيارة": "func", "الشاشة والصوتيات": "func", "عداد السيارة": "func", "مطابقة العداد لحالة العربية": "odo", "بطارية السيارة": "batt", "الوسائد الهوائية": "air", "فحص الكمبيوتر": "scan", "الإضاءة (أمامية وخلفية)": "func", "الرفع الكهربائي والأقفال": "func", "مساحات الزجاج": "func", "فتحة السقف": "func", "الكاميرا والحساسات": "func", "التابلوه والفرش": "int", "الكراسي والتنجيد": "int", "عدة السيارة": "kit", "رقم الشاسيه مطابق للرخصة": "match", "المفاتيح والريموت": "keys", "أداء الموتور والفتيس أثناء القيادة": "drive", "الفرامل أثناء القيادة": "brake", "ثبات السيارة والتوجيه": "road", "رفرف أمامي يمين": "bodyF", "رفرف أمامي يسار": "bodyF", "رفرف خلفي يمين": "bodyF", "رفرف خلفي يسار": "bodyF", "باب أمامي يمين": "bodyF", "باب أمامي يسار": "bodyF", "باب خلفي يمين": "bodyF", "باب خلفي يسار": "bodyF", "كبوت السيارة": "bodyF", "شنطة السيارة": "bodyF", "باب شنطة السيارة": "bodyF", "القائم الأمامي يمين": "frameF", "القائم الأمامي يسار": "frameF", "سقف السيارة": "frameF", "الستارة الأمامية": "frameF", "الستارة الخلفية": "frameF", "حوض الموتور": "frameF", "حوض الشنطة": "frameF"};
+const MULTI=new Set(["body", "bodyF", "frame", "mech", "eng", "mount", "leak", "cool", "gear", "sus", "brake", "steer", "exh", "tire", "ac", "int", "frameF"]);
 const SET={};Object.keys(G).forEach((g,gi)=>G[g].split(",").forEach(i=>SET[i]=SPEC[i]||(gi==0?"frame":g=="البودي"?"body":"mech")));
 const good=i=>OPTS[SET[i]][1];
-const optsOf=i=>{const o=OPTS[SET[i]],v=st.s[i];return v&&!o.includes(v)?[...o,v]:o};
+const optsOf=i=>{const o=OPTS[SET[i]],ex=(st.s[i]||"").split(" + ").filter(x=>x&&!o.includes(x));return ex.length?[...o,...ex]:o};
+function ctl(i){const o=optsOf(i);
+if(MULTI.has(SET[i])){const cur=(st.s[i]||"").split(" + ");
+return `<details class="ms"><summary>${esc(st.s[i])||"لم يُفحص"}</summary><div class="opts">${o.slice(1).map(x=>`<label><input type="checkbox" data-mo="${i}" value="${x}"${cur.includes(x)?" checked":""}>${x}</label>`).join("")}</div></details>`}
+return `<select data-s="${i}" aria-label="حالة ${i}">${o.map(x=>`<option${x==st.s[i]?" selected":""}>${x}</option>`).join("")}</select>`}
 const F={center:"اسم المركز",date:"تاريخ الفحص",eng:"المهندس الفاحص",buyer:"اسم المشتري",make:"الماركة",model:"الموديل",year:"سنة الصنع",body:"نوع الهيكل",color:"اللون",plate:"رقم اللوحة",chassis:"رقم الشاسيه",cc:"سعة الموتور",gear:"ناقل الحركة",km:"عداد الكيلومتر",lic:"انتهاء الرخصة",};
 const OPT={eng:"م/ محمد محسن,م/ حمزة الطنطاوي",body:"سيدان,هاتشباك,SUV,كروس أوفر,كوبيه,بيك أب,ميكروباص",fuel:"بنزين,سولار,غاز طبيعي,هايبرد,كهرباء",gear:"أوتوماتيك,مانيوال,CVT,DSG"};
 const $=s=>document.querySelector(s),esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fresh=()=>({d:{center:"H&M Germany Service",phone:"",date:new Date().toLocaleDateString("en-CA")},s:{},n:{},notes:""});
+const fresh=()=>({d:{center:"H&M Germany Service",phone:"",date:new Date().toLocaleDateString("en-CA")},s:{},n:{},notes:"",photos:[]});
 let st=fresh(),view="form",list={};
 try{list=JSON.parse(localStorage.getItem("insp"))||{}}catch(e){}
 
@@ -106,9 +130,10 @@ else h+=`<label>${F[k]}<input data-d="${k}" value="${v}" type="${k=="date"||k=="
 h+=`</div><div class="grid" style="margin-top:8px"><label>رقم واتساب المشتري <small>(للإرسال فقط، مش بيظهر في التقرير)</small><div style="display:flex;gap:6px"><select data-d="ccode" dir="rtl" aria-label="كود الدولة" style="flex:0 0 42%"><option value="20"${(st.d.ccode||"20")=="20"?" selected":""}>مصر +20</option><option value="966"${(st.d.ccode||"20")=="966"?" selected":""}>السعودية +966</option><option value="971"${(st.d.ccode||"20")=="971"?" selected":""}>الإمارات +971</option><option value="965"${(st.d.ccode||"20")=="965"?" selected":""}>الكويت +965</option><option value="974"${(st.d.ccode||"20")=="974"?" selected":""}>قطر +974</option><option value="973"${(st.d.ccode||"20")=="973"?" selected":""}>البحرين +973</option><option value="968"${(st.d.ccode||"20")=="968"?" selected":""}>عمان +968</option><option value="962"${(st.d.ccode||"20")=="962"?" selected":""}>الأردن +962</option><option value="218"${(st.d.ccode||"20")=="218"?" selected":""}>ليبيا +218</option><option value="249"${(st.d.ccode||"20")=="249"?" selected":""}>السودان +249</option><option value="964"${(st.d.ccode||"20")=="964"?" selected":""}>العراق +964</option><option value="961"${(st.d.ccode||"20")=="961"?" selected":""}>لبنان +961</option><option value="212"${(st.d.ccode||"20")=="212"?" selected":""}>المغرب +212</option><option value="213"${(st.d.ccode||"20")=="213"?" selected":""}>الجزائر +213</option><option value="216"${(st.d.ccode||"20")=="216"?" selected":""}>تونس +216</option><option value="90"${(st.d.ccode||"20")=="90"?" selected":""}>تركيا +90</option><option value="44"${(st.d.ccode||"20")=="44"?" selected":""}>بريطانيا +44</option><option value="1"${(st.d.ccode||"20")=="1"?" selected":""}>أمريكا / كندا +1</option><option value="49"${(st.d.ccode||"20")=="49"?" selected":""}>ألمانيا +49</option></select><input data-d="bphone" type="tel" inputmode="tel" dir="ltr" placeholder="1012345678" value="${esc(st.d.bphone)}" style="flex:1"></div></label></div>`;
 for(const g in G){
 h+=`<h2>${g}</h2><button data-all="${g}">علّم البنود اللي لم تُفحص بالحالة الجيدة</button>`;
-for(const i of G[g].split(","))h+=`<div class="item"><span>${i}</span><select data-s="${i}" aria-label="حالة ${i}">${optsOf(i).map(o=>`<option${o==st.s[i]?" selected":""}>${o}</option>`).join("")}</select><input data-n="${i}" value="${esc(st.n[i])}" placeholder="ملاحظة" aria-label="ملاحظة ${i}"></div>`;
+for(const i of G[g].split(","))h+=`<div class="item"><span>${i}</span>${ctl(i)}<input data-n="${i}" value="${esc(st.n[i])}" placeholder="ملاحظة" aria-label="ملاحظة ${i}"></div>`;
 }
 h+=`<h2>ملاحظات أخرى</h2><textarea id="notes" rows="4">${esc(st.notes)}</textarea>`;
+h+=`<h2>صور الفحص (اختياري)</h2><small>لو ضفت صور بتظهر في التقرير، ولو مفيش صور القسم ده بيتشال من التقرير.</small><label>أضف صور (لحد 12)<input id="ph" type="file" accept="image/*" multiple></label><div class="pgrid">${(st.photos||[]).map((p,i)=>`<div class="pth"><img alt="" src="${p.s}"><input data-pc="${i}" value="${esc(p.c)}" placeholder="وصف الصورة" aria-label="وصف الصورة"><button data-pr="${i}">حذف</button></div>`).join("")}</div>`;
 $("#form").innerHTML=h;
 }
 function pick(k){
@@ -119,22 +144,44 @@ if(!o.length)return `<label>${F[k]}${input(true)}</label>`;
 return `<label>${F[k]}<select data-pick="${k}"><option value="">اختر</option>${o.map(x=>`<option${!other&&x==v?" selected":""}>${x}</option>`).join("")}<option value="__o"${other?" selected":""}>غير موجودة؟ اكتبها</option></select>${input(other)}</label>`;
 }
 
+function newId(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `HM-${String(d.getFullYear()).slice(2)}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}-${Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("")}`}
+function calc(){const all=Object.keys(G).flatMap(g=>G[g].split(",")),bad=[];let ok=0,skip=0;
+all.forEach(i=>{const v=st.s[i];if(!v||v=="لم يُفحص")skip++;else if(v==good(i))ok++;else bad.push(`${i}: ${v}${st.n[i]?" ("+st.n[i]+")":""}`)});
+return {all,bad,ok,skip}}
+async function addPhotos(fl){st.photos=st.photos||[];
+for(const f of [...fl]){if(st.photos.length>=12)break;
+try{const u=URL.createObjectURL(f),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});
+const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);st.photos.push({s:c.toDataURL("image/jpeg",.72),c:""})}catch(x){}}
+form()}
+const SEV=v=>!v||v=="لم يُفحص"?0:Math.max(...v.split(" + ").map(x=>x=="سليم"?1:/^(رش|رش جزئي|خدوش)$/.test(x)?2:/^(معجون خفيف|استعدال|رد على البارد|ترقيع)$/.test(x)?3:4));
+const ZONES=[["إكصدام أمامي",48,6,104,24,10],["كبوت السيارة",56,34,88,84,6],["رفرف أمامي يسار",36,34,18,84,6],["رفرف أمامي يمين",146,34,18,84,6],["باب أمامي يسار",36,124,18,66,4],["باب أمامي يمين",146,124,18,66,4],["باب خلفي يسار",36,194,18,62,4],["باب خلفي يمين",146,194,18,62,4],["سقف السيارة",56,124,88,132,8],["رفرف خلفي يسار",36,260,18,70,6],["رفرف خلفي يمين",146,260,18,70,6],["شنطة السيارة|باب شنطة السيارة",56,260,88,70,6],["إكصدام خلفي",48,336,104,24,10]];
+const COL=["#c9ced3","#2e9e5b","#3b82c4","#e08a1e","#c9302c"];
+function carMap(){let any=0;const used=new Set();
+const rs=ZONES.map(([n,x,y,w,h,r])=>{const sv=Math.max(...n.split("|").map(i=>SEV(st.s[i])));if(sv)any=1;used.add(sv);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${COL[sv]}" stroke="#333" stroke-width="1.5"/>`}).join("");
+if(!any)return "";
+const wh=[[26,52],[26,262],[166,52],[166,262]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="34" rx="3" fill="#333"/>`).join("");
+const lg=[[1,"سليم"],[2,"رش / خدوش"],[3,"معجون / استعدال / ترقيع"],[4,"خبطة / لحام / تغيير / فلتو"],[0,"لم يُفحص"]].filter(([k])=>used.has(k)).map(([k,t])=>`<div><i style="background:${COL[k]}"></i>${t}</div>`).join("");
+return `<div class="map"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 366" width="140" height="256">${wh}<rect x="32" y="2" width="136" height="362" rx="40" fill="#f3f4f6" stroke="#555"/>${rs}</svg><div class="lg">${lg}</div></div>`}
 function paper(blank){
-const d=blank?{center:st.d.center,phone:st.d.phone}:st.d;
-let h=`<div class="pg"><header><img alt="" src="${$("#brand").src}"><div><h1>${esc(d.center)}</h1><span dir="ltr">01072074002</span></div><h1>تقرير فحص سيارة</h1></header><div class="flag"></div><h3>بيانات السيارة والرخصة</h3><table>`;
+if(!blank&&!st.id)st.id=newId();
+const d=st.d,names=Object.keys(G),ph=blank?[]:(st.photos||[]);
+const tb=g=>`<table><tr><th>${g}</th><th style="width:31%">الحالة</th><th style="width:24%">ملاحظة</th></tr>${G[g].split(",").map(i=>`<tr><td>${i}</td><td>${blank?"":esc(st.s[i]||"لم يُفحص")}</td><td>${blank?"":esc(st.n[i])}</td></tr>`).join("")}</table>`;
+const cols=gs=>{const cl=[[],[]],ct=[0,0];gs.forEach(g=>{const k=ct[0]<=ct[1]?0:1;cl[k].push(g);ct[k]+=G[g].split(",").length+2});return `<div class="cols"><div>${cl[0].map(tb).join("")}</div><div>${cl[1].map(tb).join("")}</div></div>`};
+const qr=()=>{if(blank||!CENTER.url||typeof qrcode=="undefined")return "<span></span>";try{const q=qrcode(0,"M");q.addData(`${CENTER.url}?id=${st.id}`);q.make();return `<div class="qr"><img alt="" src="${q.createDataURL(4,2)}" width="84" height="84"><span>امسح للتأكد من صحة التقرير</span></div>`}catch(x){return "<span></span>"}};
+const tail=`<p>يعبّر هذا التقرير عن حالة السيارة وقت فحصها بالمركز، ويقتصر على البنود المفحوصة والمذكورة فيه فقط. والمركز غير مسؤول عن السيارة، أو عن أي أعطال أو تلفيات أو تغيير في حالتها، بعد خروجها من المركز.</p><div class="sign"><span>توقيع المهندس: ${blank?"":esc(d.eng)} ............</span>${qr()}<span>توقيع المشتري: ............</span></div>`;
+let h=`<div class="pg"><header><img alt="" src="${$("#brand").src}"><div><h1>${esc(d.center)}</h1><span dir="ltr">01072074002</span></div><h1>تقرير فحص سيارة</h1></header><div class="flag"></div><div class="rid">رقم التقرير: <b dir="ltr">${blank?"............":st.id}</b></div><h3>بيانات السيارة والرخصة</h3><table>`;
 const keys=Object.keys(F).filter(k=>k!="center"&&k!="phone");
-for(let i=0;i<keys.length;i+=3)h+="<tr>"+keys.slice(i,i+3).map(k=>`<td style="width:33%;height:${blank?24:0}px">${F[k]}: <b>${esc(d[k])}</b></td>`).join("")+"</tr>";
+for(let i=0;i<keys.length;i+=3)h+="<tr>"+keys.slice(i,i+3).map(k=>`<td style="width:33%;height:${blank?24:0}px">${F[k]}: <b>${blank?"":esc(d[k])}</b></td>`).join("")+"</tr>";
 h+="</table>";
 if(!blank){
-const bad=[],skip=[];
-for(const g in G)for(const i of G[g].split(",")){const s=st.s[i];if(!s||s=="لم يُفحص")skip.push(i);else if(s!=good(i))bad.push(`${i}: ${s}${st.n[i]?" ("+st.n[i]+")":""}`)}
-h+=`<h3>الخلاصة (البنود اللي عليها ملاحظات)</h3><div class="bad">${bad.length?bad.map(esc).join("<br>"):"لا توجد عيوب مسجلة في البنود المفحوصة"}</div>${skip.length?`<div>بنود لم تُفحص: ${skip.length}</div>`:""}`;
+const {all,bad,ok,skip}=calc(),map=carMap(),hf=Math.ceil(bad.length/2);
+const list=bad.length?(map?`<div class="bl">${bad.map(esc).join("<br>")}</div>`:`<div class="cols"><div class="bl">${bad.slice(0,hf).map(esc).join("<br>")}</div><div class="bl">${bad.slice(hf).map(esc).join("<br>")}</div></div>`):"<div>لا توجد عيوب مسجلة في البنود المفحوصة</div>";
+h+=`<h3>الخلاصة</h3><div class="sumrow"><div class="suml"><div class="stats"><span>تم فحص <b>${all.length-skip}</b> من ${all.length} بند</span><span>سليم: <b>${ok}</b></span><span>عليه ملاحظات: <b class="bad">${bad.length}</b></span>${skip?`<span>لم يُفحص: ${skip}</span>`:""}</div>${list}</div>${map}</div>`;
 }else h+="<div style='margin-top:6px'>اكتب حالة كل بند (سليم، رش، معجون، خبطة، لحام، تغيير، صيانة، عطل... إلخ). الخانة الفاضية تعني لم يُفحص.</div>";
-h+="<h3>تفاصيل الفحص</h3><div class='cols'>";
-const tb=g=>`<table><tr><th>${g}</th><th style="width:25%">الحالة</th><th style="width:30%">ملاحظة</th></tr>${G[g].split(",").map(i=>`<tr><td>${i}</td><td>${blank?"":esc(st.s[i]||"لم يُفحص")}</td><td>${blank?"":esc(st.n[i])}</td></tr>`).join("")}</table>`;
-const cl=[[],[]],ct=[0,0];for(const g in G){const k=ct[0]<=ct[1]?0:1;cl[k].push(g);ct[k]+=G[g].split(",").length+2}h+=`<div>${cl[0].map(tb).join("")}</div><div>${cl[1].map(tb).join("")}</div>`;
-h+="</div><h3>ملاحظات أخرى</h3>"+(blank?"<div class='ln'></div>".repeat(4):`<div style="white-space:pre-wrap">${esc(st.notes)||"لا يوجد"}</div>`);
-h+=`<p>يعبّر هذا التقرير عن حالة السيارة وقت فحصها بالمركز، ويقتصر على البنود المفحوصة والمذكورة فيه فقط. والمركز غير مسؤول عن السيارة، أو عن أي أعطال أو تلفيات أو تغيير في حالتها، بعد خروجها من المركز.</p><div class="sign"><span>توقيع المهندس: ............</span><span>توقيع المشتري: ............</span></div></div><div class="pg"><h3>ملاحظات بخط اليد</h3>${"<div class='ln' style='height:34px'></div>".repeat(29)}</div>`;
+h+="<h3>تفاصيل الفحص</h3>"+cols(names.slice(0,2))+"</div>";
+h+=`<div class="pg">${cols(names.slice(2))}<h3>ملاحظات أخرى</h3>`+(blank?"<div class='ln'></div>".repeat(6):`<div style="white-space:pre-wrap">${esc(st.notes)||"لا يوجد"}</div>`)+(ph.length?"":tail)+"</div>";
+if(ph.length)h+=`<div class="pg"><h3>صور الفحص</h3><div class="ph">${ph.map(x=>`<div><div class="pi" style="background-image:url('${x.s}')"></div><div class="pc">${esc(x.c)}</div></div>`).join("")}</div>${tail}</div>`;
 $("#paper").innerHTML=h;fit();
 }
 function fit(){$("#paper").style.zoom=Math.min(1,($("main").clientWidth-24)/794)}
@@ -153,13 +200,21 @@ const name=[st.d.center,[st.d.make,st.d.model].filter(Boolean).join(" "),st.d.pl
 return {doc,name}}finally{box.remove();const v=$("#view");if(v)v.id="paper"}}
 async function busy(b,f){const o=b.textContent;b.disabled=true;b.textContent="بيجهز الملف...";
 try{await f();b.textContent=o}catch(x){b.textContent=x&&x.name=="AbortError"?o:"الملف مانزلش، دوس تاني"}b.disabled=false}
+async function upload(doc,name){const R=$("#rmsg");
+if(!CENTER.url){R.textContent="التخزين المركزي لسه مش متفعّل";return}
+R.textContent="بيتخزن في ملف المركز...";
+try{const {all,bad,ok}=calc(),d=st.d,c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+const body={key:CENTER.key,id:st.id,name:name.replace(/\.pdf$/," - "+st.id+".pdf"),pdf:doc.output("datauristring").split(",")[1],date:d.date,eng:d.eng,buyer:d.buyer,bphone:d.bphone?"+"+(d.ccode||"20")+" "+d.bphone:"",make:d.make,model:d.model,year:d.year,plate:d.plate,chassis:d.chassis,km:d.km,total:all.length,ok,bad:bad.length,summary:bad.join(" | ").slice(0,1500),data:{d:st.d,s:st.s,n:st.n,notes:st.notes}};
+const r=await fetch(CENTER.url,{method:"POST",body:JSON.stringify(body),signal:c.signal});clearTimeout(t);
+const j=await r.json();R.textContent=j.ok?"✓ التقرير اتخزن في ملف المركز":"ماتخزنش في ملف المركز: "+(j.error||"");
+}catch(x){R.textContent="ماتخزنش في ملف المركز (راجع النت) — دوس تاني بعد ما يتظبط"}}
 const save=async(doc,name)=>{if(dl)await dl.save({filename:name,data:doc.output("blob")});else doc.save(name)};
 const carName=()=>[st.d.make,st.d.model].filter(Boolean).join(" ");
 const waText=()=>`أهلاً ${st.d.buyer||""}،\nده تقرير فحص سيارة ${carName()}${st.d.plate?" رقم "+st.d.plate:""} من ${st.d.center}.\nللتواصل: 01072074002`;
 function waNum(){let n=(st.d.bphone||"").replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g,"");const cc=st.d.ccode||"20";
 if(cc=="20"&&/^20\d{10}$/.test(n))return n;n=n.replace(/^0+/,"");return n.length>=7?cc+n:""}
-$("#pdf").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await save(doc,name)});
-$("#share").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();
+$("#pdf").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await upload(doc,name);await save(doc,name)});
+$("#share").onclick=e=>busy(e.target,async()=>{const {doc,name}=await makePdf();await upload(doc,name);
 const f=new File([doc.output("blob")],name,{type:"application/pdf"});
 if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name,text:waText()});
 else{await save(doc,name);$("#msg").textContent="الموبايل ده مابيدعمش المشاركة، الملف اتنزّل"}});
@@ -175,13 +230,18 @@ function savedList(){$("#saved").innerHTML="<option value=''>الفحوصات ا
 document.querySelector("nav").onclick=e=>{if(e.target.dataset.v)show(e.target.dataset.v)};
 $("#form").oninput=e=>{const t=e.target,a=t.dataset;
 if(a.pick){const k=a.pick,o=t.value=="__o";st.d["x_"+k]=o;st.d[k]=o?"":t.value;if(k=="make"){st.d.model="";st.d.x_model=false}form();if(o)$(`input[data-d="${k}"]`).focus();return}
+if(a.mo){const d=t.closest("details"),cs=[...d.querySelectorAll("input")],g=good(a.mo);
+if(t.checked)cs.forEach(c=>{if(c!==t&&(t.value==g||c.value==g))c.checked=false});
+st.s[a.mo]=cs.filter(c=>c.checked).map(c=>c.value).join(" + ");d.querySelector("summary").textContent=st.s[a.mo]||"لم يُفحص";return}
+if(t.id=="ph"){addPhotos(t.files);return}
+if(a.pc!=null){st.photos[+a.pc].c=t.value;return}
 if(a.d)st.d[a.d]=t.value;
 if(a.s)st.s[a.s]=t.value;if(a.n)st.n[a.n]=t.value;if(t.id=="notes")st.notes=t.value};
-$("#form").onclick=e=>{const g=e.target.dataset.all;if(!g)return;
-for(const i of G[g].split(","))if(!st.s[i]||st.s[i]=="لم يُفحص"){st.s[i]=good(i);$(`[data-s="${i}"]`).value=good(i)}};
+$("#form").onclick=e=>{const dt=e.target.dataset;if(dt.pr!=null){st.photos.splice(+dt.pr,1);form();return}const g=dt.all;if(!g)return;
+for(const i of G[g].split(","))if(!st.s[i]||st.s[i]=="لم يُفحص")st.s[i]=good(i);form()};
 $("#save").onclick=()=>{
 const k=[st.d.plate||"بدون لوحة",st.d.make,st.d.date].filter(Boolean).join(" - ");
-list[k]=JSON.parse(JSON.stringify(st));savedList();
+list[k]=JSON.parse(JSON.stringify({...st,photos:[]}));savedList();
 try{localStorage.setItem("insp",JSON.stringify(list));$("#msg").textContent="اتحفظ على الجهاز ده"}catch(e){$("#msg").textContent="تعذر الحفظ على الجهاز"}};
 $("#saved").onchange=e=>{const x=list[e.target.value];if(x){st=JSON.parse(JSON.stringify(x));form();show(view)}};
 let armed;
@@ -189,6 +249,7 @@ $("#new").onclick=e=>{const b=e.target;
 if(!armed){armed=1;b.textContent="اضغط تاني للمسح";setTimeout(()=>{armed=0;b.textContent="فحص جديد"},3000);return}
 armed=0;b.textContent="فحص جديد";const {eng,center,phone}=st.d;st=fresh();Object.assign(st.d,{eng,center:center||st.d.center,phone:phone||st.d.phone});$("#msg").textContent="";form();show("form")};
 form();savedList();
+document.addEventListener("click",e=>document.querySelectorAll("details.ms[open]").forEach(d=>{if(!d.contains(e.target))d.open=false}));
 </script>
 </body>
 </html>
